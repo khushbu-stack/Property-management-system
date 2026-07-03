@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Bhumi &middot; Real Estate Office System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F2EDE4;
+    --paper-deep:#E8E0D2;
+    --ink:#2B241B;
+    --ink-soft:#5A5044;
+    --brick:#B5532C;
+    --brick-deep:#8E3F20;
+    --slate:#3B5360;
+    --line:#D8CEBC;
+    --card:#FBF8F2;
+    --good:#3F6B4A;
+    --warn:#B5532C;
+    --gold:#C79A3D;
+    --radius:2px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'IBM Plex Sans', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background-image:
+      linear-gradient(var(--paper-deep) 1px, transparent 1px);
+    background-size: 100% 32px;
+    opacity:.35;
+    pointer-events:none;
+    z-index:0;
+  }
+  h1,h2,h3,.display{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    letter-spacing:-0.01em;
+    margin:0;
+  }
+  .mono{font-family:'IBM Plex Mono', monospace;}
+  button{font-family:inherit;}
+  a{color:inherit;}
+
+  /* ---------- Layout shell ---------- */
+  #root{position:relative; z-index:1; min-height:100vh; display:flex; flex-direction:column;}
+
+  .topbar{
+    border-bottom:1.5px solid var(--ink);
+    background:var(--paper);
+    position:sticky; top:0; z-index:50;
+  }
+  .topbar-inner{
+    max-width:1180px; margin:0 auto;
+    padding:18px 28px;
+    display:flex; align-items:center; justify-content:space-between;
+    gap:24px;
+  }
+  .brand{display:flex; align-items:baseline; gap:10px;}
+  .brand-mark{
+    width:34px; height:34px; border:1.5px solid var(--ink);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Fraunces',serif; font-weight:700; font-size:18px;
+    background:var(--brick); color:var(--card);
+    transform:rotate(-3deg);
+  }
+  .brand-name{font-size:21px; font-weight:600;}
+  .brand-sub{font-size:11px; color:var(--ink-soft); letter-spacing:.08em; text-transform:uppercase; margin-top:2px;}
+
+  .nav-tabs{display:flex; gap:2px; background:var(--paper-deep); padding:3px; border:1px solid var(--line);}
+  .nav-tab{
+    padding:9px 16px; font-size:13px; font-weight:600; letter-spacing:.02em;
+    cursor:pointer; border:none; background:transparent; color:var(--ink-soft);
+    transition:all .15s ease;
+  }
+  .nav-tab.active{background:var(--ink); color:var(--paper);}
+  .nav-tab:hover:not(.active){color:var(--ink);}
+
+  main{flex:1; max-width:1180px; margin:0 auto; width:100%; padding:36px 28px 80px;}
+
+  footer{
+    border-top:1.5px solid var(--ink); padding:22px 28px; text-align:center;
+    font-size:12px; color:var(--ink-soft);
+  }
+
+  /* ---------- Generic components ---------- */
+  .eyebrow{
+    font-size:11px; text-transform:uppercase; letter-spacing:.12em; font-weight:600;
+    color:var(--brick); margin-bottom:8px; display:flex; align-items:center; gap:8px;
+  }
+  .eyebrow::before{content:""; width:18px; height:1.5px; background:var(--brick);}
+  .page-title{font-size:34px; margin-bottom:6px;}
+  .page-sub{color:var(--ink-soft); font-size:14.5px; max-width:62ch; line-height:1.55;}
+
+  .card{
+    background:var(--card); border:1px solid var(--line);
+    padding:20px;
+  }
+  .card-title{font-size:13px; text-transform:uppercase; letter-spacing:.06em; font-weight:600; color:var(--ink-soft); margin-bottom:14px;}
+
+  .grid{display:grid; gap:18px;}
+  .grid-2{grid-template-columns:repeat(2,1fr);}
+  .grid-3{grid-template-columns:repeat(3,1fr);}
+  .grid-4{grid-template-columns:repeat(4,1fr);}
+  @media (max-width:900px){
+    .grid-2,.grid-3,.grid-4{grid-template-columns:1fr;}
+    .topbar-inner{flex-direction:column; align-items:flex-start;}
+  }
+
+  .btn{
+    display:inline-flex; align-items:center; gap:7px;
+    padding:10px 18px; font-size:13px; font-weight:600;
+    border:1.5px solid var(--ink); background:var(--ink); color:var(--paper);
+    cursor:pointer; letter-spacing:.01em;
+    transition:transform .12s ease, background .12s ease;
+  }
+  .btn:hover{background:var(--brick-deep); border-color:var(--brick-deep);}
+  .btn:active{transform:translateY(1px);}
+  .btn-outline{background:transparent; color:var(--ink);}
+  .btn-outline:hover{background:var(--ink); color:var(--paper);}
+  .btn-sm{padding:6px 12px; font-size:12px;}
+  .btn:disabled{opacity:.45; cursor:not-allowed;}
+
+  label{font-size:12px; font-weight:600; color:var(--ink-soft); display:block; margin-bottom:5px; letter-spacing:.02em;}
+  input,select,textarea{
+    width:100%; padding:9px 11px; font-size:14px;
+    border:1.5px solid var(--line); background:var(--card); color:var(--ink);
+    font-family:inherit;
+  }
+  input:focus,select:focus,textarea:focus{outline:none; border-color:var(--brick);}
+  .field{margin-bottom:14px;}
+
+  table{width:100%; border-collapse:collapse; font-size:13.5px;}
+  th{
+    text-align:left; padding:9px 10px; font-size:11px; text-transform:uppercase;
+    letter-spacing:.05em; color:var(--ink-soft); border-bottom:1.5px solid var(--ink);
+    font-weight:600; white-space:nowrap;
+  }
+  td{padding:10px 10px; border-bottom:1px solid var(--line); vertical-align:top;}
+  tr:hover td{background:var(--paper-deep);}
+
+  .tag{
+    display:inline-block; padding:3px 9px; font-size:11px; font-weight:600;
+    text-transform:uppercase; letter-spacing:.04em; border:1px solid currentColor;
+  }
+  .tag-available{color:var(--good);}
+  .tag-sold{color:var(--brick);}
+  .tag-rented{color:var(--slate);}
+
+  .stat{padding:18px 0;}
+  .stat-value{font-family:'Fraunces',serif; font-size:32px; font-weight:600; line-height:1;}
+  .stat-label{font-size:12px; color:var(--ink-soft); margin-top:6px; text-transform:uppercase; letter-spacing:.05em;}
+
+  .loading{color:var(--ink-soft); font-size:13px; padding:24px 0;}
+  .error-box{
+    border:1.5px solid var(--brick); background:#FBE9E1; color:var(--brick-deep);
+    padding:12px 14px; font-size:13px; margin-bottom:16px;
+  }
+  .success-box{
+    border:1.5px solid var(--good); background:#E7F0E9; color:var(--good);
+    padding:12px 14px; font-size:13px; margin-bottom:16px;
+  }
+  .empty-state{
+    text-align:center; padding:50px 20px; color:var(--ink-soft);
+    border:1px dashed var(--line);
+  }
+
+  .query-block{
+    border-left:3px solid var(--brick); padding:14px 18px; margin-bottom:24px; background:var(--card);
+    border-top:1px solid var(--line); border-right:1px solid var(--line); border-bottom:1px solid var(--line);
+  }
+  .query-letter{
+    font-family:'Fraunces',serif; font-size:13px; font-weight:700; color:var(--brick);
+    margin-right:6px;
+  }
+  .query-desc{font-size:13px; color:var(--ink-soft); margin-bottom:12px; line-height:1.5;}
+  .query-controls{display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; margin-bottom:14px;}
+  .query-controls .field{margin-bottom:0; min-width:130px;}
+
+  .sql-box{
+    background:#241F18; color:#E8DFC9; padding:14px; font-family:'IBM Plex Mono',monospace;
+    font-size:12.5px; line-height:1.6; overflow-x:auto; white-space:pre-wrap;
+  }
+
+  textarea.console{
+    font-family:'IBM Plex Mono',monospace; font-size:13px; min-height:90px; resize:vertical;
+  }
+
+  .price{font-family:'IBM Plex Mono',monospace; font-weight:600;}
+
+  .tab-strip{display:flex; gap:6px; margin-bottom:24px; border-bottom:1.5px solid var(--ink); padding-bottom:0;}
+  .sub-tab{
+    padding:9px 16px; font-size:13px; font-weight:600; cursor:pointer; background:transparent; border:none;
+    color:var(--ink-soft); border-bottom:2.5px solid transparent; margin-bottom:-1.5px;
+  }
+  .sub-tab.active{color:var(--ink); border-bottom-color:var(--brick);}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="react.production.min.js"></script>
+<script src="react-dom.production.min.js"></script>
+<script src="babel.min.js"></script>
+<script type="text/babel" data-presets="react">
+
+const { useState, useEffect, useCallback } = React;
+
+// ---------------------------------------------------------------
+// API client: change API_BASE if your backend runs elsewhere.
+// ---------------------------------------------------------------
+const API_BASE = "http://localhost:8080/api";
+
+async function apiGet(path) {
+  const res = await fetch(`${API_BASE}${path}`);
+  if (!res.ok) throw new Error(`Request failed (${res.status})`);
+  return res.json();
+}
+async function apiPost(path, body) {
+  const res = await fetch(`${API_BASE}${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+  return data;
+}
+async function apiPut(path, body) {
+  const res = await fetch(`${API_BASE}${path}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error(`Request failed (${res.status})`);
+  return res.json();
+}
+
+function formatINR(n) {
+  if (n === null || n === undefined) return "—";
+  return "₹" + Number(n).toLocaleString("en-IN");
+}
+function formatDate(d) {
+  if (!d) return "—";
+  return new Date(d).toLocaleDateString("en-IN", { year: "numeric", month: "short", day: "numeric" });
+}
+
+
+function StatusTag({ status }) {
+  const cls = status === "Available" ? "tag-available" : status === "Sold" ? "tag-sold" : "tag-rented";
+  return <span className={`tag ${cls}`}>{status}</span>;
+}
+
+function PropertyRow({ p }) {
+  return (
+    <tr>
+      <td className="mono">{p.propertyId}</td>
+      <td>{p.address}<div style={{fontSize:'11.5px',color:'var(--ink-soft)'}}>{p.locality}, {p.city}</div></td>
+      <td>{p.bedrooms} BHK · {p.size} sqft</td>
+      <td>{p.yearBuild}</td>
+      <td><StatusTag status={p.status} /></td>
+      <td style={{textTransform:'capitalize'}}>{p.listingType}</td>
+      <td className="price">{formatINR(p.price)}{p.listingType === 'rent' ? '/mo' : ''}</td>
+      <td>{p.agentName || '—'}</td>
+    </tr>
+  );
+}
+
+function PropertyTable({ properties, emptyLabel }) {
+  if (!properties) return <div className="loading">Loading…</div>;
+  if (properties.length === 0) return <div className="empty-state">{emptyLabel || "No properties match these filters."}</div>;
+  return (
+    <div style={{overflowX:'auto'}}>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th><th>Address</th><th>Details</th><th>Built</th>
+            <th>Status</th><th>Listing</th><th>Price</th><th>Agent</th>
+          </tr>
+        </thead>
+        <tbody>{properties.map(p => <PropertyRow key={p.propertyId} p={p} />)}</tbody>
+      </table>
+    </div>
+  );
+}
+
+// =================================================================
+// PUBLIC LISTINGS — browsing view (the "front of office" interface)
+// =================================================================
+function ListingsView() {
+  const [properties, setProperties] = useState(null);
+  const [localities, setLocalities] = useState([]);
+  const [filters, setFilters] = useState({ locality: "", status: "", listingType: "", minBedrooms: "" });
+  const [error, setError] = useState(null);
+
+  const load = useCallback(() => {
+    setProperties(null);
+    setError(null);
+    const params = new URLSearchParams();
+    Object.entries(filters).forEach(([k, v]) => { if (v) params.append(k, v); });
+    apiGet(`/properties?${params.toString()}`)
+      .then(setProperties)
+      .catch(e => setError(e.message));
+  }, [filters]);
+
+  useEffect(() => { load(); }, [load]);
+  useEffect(() => { apiGet('/properties/filters/localities').then(setLocalities).catch(() => {}); }, []);
+
+  return (
+    <div>
+      <div className="eyebrow">Browse</div>
+      <h1 className="page-title">Property listings</h1>
+      <p className="page-sub">Every house and apartment currently in the office's books — for sale, rented out, or still on the market.</p>
+
+      <div className="card" style={{margin:'24px 0'}}>
+        <div className="query-controls">
+          <div className="field">
+            <label>Locality</label>
+            <select value={filters.locality} onChange={e => setFilters(f => ({...f, locality: e.target.value}))}>
+              <option value="">All localities</option>
+              {localities.map(l => <option key={l} value={l}>{l}</option>)}
+            </select>
+          </div>
+          <div className="field">
+            <label>Status</label>
+            <select value={filters.status} onChange={e => setFilters(f => ({...f, status: e.target.value}))}>
+              <option value="">Any status</option>
+              <option>Available</option><option>Sold</option><option>Rented</option>
+            </select>
+          </div>
+          <div className="field">
+            <label>Listing type</label>
+            <select value={filters.listingType} onChange={e => setFilters(f => ({...f, listingType: e.target.value}))}>
+              <option value="">Sale or rent</option>
+              <option value="sale">Sale</option>
+              <option value="rent">Rent</option>
+            </select>
+          </div>
+          <div className="field">
+            <label>Min bedrooms</label>
+            <input type="number" min="0" value={filters.minBedrooms}
+              onChange={e => setFilters(f => ({...f, minBedrooms: e.target.value}))} placeholder="Any" />
+          </div>
+          <button className="btn btn-outline btn-sm" onClick={() => setFilters({ locality:"", status:"", listingType:"", minBedrooms:"" })}>Clear</button>
+        </div>
+      </div>
+
+      {error && <div className="error-box">{error}</div>}
+      <div className="card">
+        <PropertyTable properties={properties} />
+      </div>
+    </div>
+  );
+}
+
+// =================================================================
+// ADMIN VIEW — required queries (a)-(f) + free-form SQL console
+// =================================================================
+
+function QueryCard({ letter, title, description, children, results, columns, loading, error, sqlPreview }) {
+  return (
+    <div className="query-block">
+      <div className="card-title" style={{marginBottom:8}}><span className="query-letter">{letter}</span>{title}</div>
+      <div className="query-desc">{description}</div>
+      {children}
+      {sqlPreview && <div className="sql-box" style={{marginBottom:14}}>{sqlPreview}</div>}
+      {error && <div className="error-box">{error}</div>}
+      {loading && <div className="loading">Running query…</div>}
+      {results && !loading && (
+        results.length === 0
+          ? <div className="empty-state">Query ran successfully — no rows matched.</div>
+          : <div style={{overflowX:'auto'}}>
+              <table>
+                <thead><tr>{columns.map(c => <th key={c.key}>{c.label}</th>)}</tr></thead>
+                <tbody>
+                  {results.map((row, i) => (
+                    <tr key={i}>{columns.map(c => <td key={c.key} className={c.mono ? 'mono price' : ''}>{c.render ? c.render(row) : row[c.key]}</td>)}</tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+      )}
+    </div>
+  );
+}
+
+function QueryA() {
+  const [city, setCity] = useState("Hyderabad");
+  const [year, setYear] = useState(2023);
+  const [results, setResults] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+
+  const run = () => {
+    setLoading(true); setError(null);
+    apiGet(`/properties/queries/new-available-rentals?city=${encodeURIComponent(city)}&builtAfterYear=${year}`)
+      .then(r => { setResults(r); setLoading(false); })
+      .catch(e => { setError(e.message); setLoading(false); });
+  };
+  useEffect(run, []);
+
+  return (
+    <QueryCard letter="(a)" title="New houses available for rent"
+      description={`Houses in your city built later than a given year, currently available for rent.`}
+      loading={loading} error={error} results={results}
+      sqlPreview={`SELECT * FROM Property\nWHERE city = ? AND year_build > ?\n  AND status = 'Available' AND listing_type = 'rent';`}
+      columns={[
+        {key:'propertyId', label:'ID'},
+        {key:'address', label:'Address', render: r => <>{r.address}<div style={{fontSize:11,color:'var(--ink-soft)'}}>{r.locality}</div></>},
+        {key:'yearBuild', label:'Built'},
+        {key:'price', label:'Rent/mo', mono:true, render: r => formatINR(r.price)},
+        {key:'agentName', label:'Agent'},
+      ]}>
+      <div className="query-controls">
+        <div className="field"><label>City</label><input value={city} onChange={e=>setCity(e.target.value)} /></div>
+        <div className="field"><label>Built after year</label><input type="number" value={year} onChange={e=>setYear(e.target.value)} /></div>
+        <button className="btn btn-sm" onClick={run}>Run query</button>
+      </div>
+    </QueryCard>
+  );
+}
+
+function QueryB() {
+  const [city, setCity] = useState("Hyderabad");
+  const [min, setMin] = useState(2000000);
+  const [max, setMax] = useState(6000000);
+  const [results, setResults] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+
+  const run = () => {
+    setLoading(true); setError(null);
+    apiGet(`/properties/queries/price-range?city=${encodeURIComponent(city)}&minPrice=${min}&maxPrice=${max}`)
+      .then(r => { setResults(r); setLoading(false); })
+      .catch(e => { setError(e.message); setLoading(false); });
+  };
+  useEffect(run, []);
+
+  return (
+    <QueryCard letter="(b)" title="Houses within a price range"
+      description="Addresses of houses in your city costing between two sale-price bounds (₹)."
+      loading={loading} error={error} results={results}
+      sqlPreview={`SELECT * FROM Property\nWHERE city = ? AND listing_type = 'sale'\n  AND price BETWEEN ? AND ?\nORDER BY price;`}
+      columns={[
+        {key:'propertyId', label:'ID'},
+        {key:'address', label:'Address', render: r => <>{r.address}<div style={{fontSize:11,color:'var(--ink-soft)'}}>{r.locality}</div></>},
+        {key:'status', label:'Status', render: r => <StatusTag status={r.status} />},
+        {key:'price', label:'Price', mono:true, render: r => formatINR(r.price)},
+      ]}>
+      <div className="query-controls">
+        <div className="field"><label>City</label><input value={city} onChange={e=>setCity(e.target.value)} /></div>
+        <div className="field"><label>Min price (₹)</label><input type="number" value={min} onChange={e=>setMin(e.target.value)} /></div>
+        <div className="field"><label>Max price (₹)</label><input type="number" value={max} onChange={e=>setMax(e.target.value)} /></div>
+        <button className="btn btn-sm" onClick={run}>Run query</button>
+      </div>
+    </QueryCard>
+  );
+}
+
+function QueryC() {
+  const [locality, setLocality] = useState("GSRoad");
+  const [bedrooms, setBedrooms] = useState(2);
+  const [maxRent, setMaxRent] = useState(15000);
+  const [results, setResults] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+
+  const run = () => {
+    setLoading(true); setError(null);
+    apiGet(`/properties/queries/rentals-in-locality?locality=${encodeURIComponent(locality)}&minBedrooms=${bedrooms}&maxMonthlyRent=${maxRent}`)
+      .then(r => { setResults(r); setLoading(false); })
+      .catch(e => { setError(e.message); setLoading(false); });
+  };
+  useEffect(run, []);
+
+  return (
+    <QueryCard letter="(c)" title="Affordable rentals in a locality"
+      description="Houses for rent in a given locality with at least N bedrooms, under a monthly rent cap."
+      loading={loading} error={error} results={results}
+      sqlPreview={`SELECT * FROM Property\nWHERE locality = ? AND bedrooms >= ?\n  AND listing_type = 'rent' AND price < ?\nORDER BY price;`}
+      columns={[
+        {key:'propertyId', label:'ID'},
+        {key:'address', label:'Address'},
+        {key:'bedrooms', label:'Bedrooms'},
+        {key:'price', label:'Rent/mo', mono:true, render: r => formatINR(r.price)},
+      ]}>
+      <div className="query-controls">
+        <div className="field"><label>Locality</label><input value={locality} onChange={e=>setLocality(e.target.value)} /></div>
+        <div className="field"><label>Min bedrooms</label><input type="number" value={bedrooms} onChange={e=>setBedrooms(e.target.value)} /></div>
+        <div className="field"><label>Max rent/mo (₹)</label><input type="number" value={maxRent} onChange={e=>setMaxRent(e.target.value)} /></div>
+        <button className="btn btn-sm" onClick={run}>Run query</button>
+      </div>
+    </QueryCard>
+  );
+}
+
+function QueryD() {
+  const [year, setYear] = useState(2023);
+  const [result, setResult] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+
+  const run = () => {
+    setLoading(true); setError(null); setResult(undefined);
+    apiGet(`/transactions/queries/top-agent?year=${year}`)
+      .then(r => { setResult(r); setLoading(false); })
+      .catch(e => { setError(e.message); setLoading(false); });
+  };
+  useEffect(run, []);
+
+  return (
+    <div className="query-block">
+      <div className="card-title" style={{marginBottom:8}}><span className="query-letter">(d)</span>Top-selling agent</div>
+      <div className="query-desc">The agent who sold the most property in a given year, by total amount in rupees.</div>
+      <div className="query-controls">
+        <div className="field"><label>Year</label><input type="number" value={year} onChange={e=>setYear(e.target.value)} /></div>
+        <button className="btn btn-sm" onClick={run}>Run query</button>
+      </div>
+      <div className="sql-box" style={{marginBottom:14}}>{`SELECT a.agent_id, a.name, SUM(t.sale_price) AS total\nFROM Transactions t JOIN Agent a ON a.agent_id = t.agent_id\nWHERE YEAR(t.end_date) = ? AND t.sale_price > 0\nGROUP BY a.agent_id ORDER BY total DESC LIMIT 1;`}</div>
+      {error && <div className="error-box">{error}</div>}
+      {loading && <div className="loading">Running query…</div>}
+      {result === null && !loading && <div className="empty-state">No sales found for that year.</div>}
+      {result && (
+        <div className="grid grid-3">
+          <div className="stat"><div className="stat-value">{result.agentName}</div><div className="stat-label">Top agent</div></div>
+          <div className="stat"><div className="stat-value price">{formatINR(result.totalSales)}</div><div className="stat-label">Total sales, {year}</div></div>
+          <div className="stat"><div className="stat-value">{result.dealCount}</div><div className="stat-label">Properties sold</div></div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function QueryE() {
+  const [year, setYear] = useState(2018);
+  const [results, setResults] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+
+  const run = () => {
+    setLoading(true); setError(null);
+    apiGet(`/transactions/queries/agent-performance?year=${year}`)
+      .then(r => { setResults(r); setLoading(false); })
+      .catch(e => { setError(e.message); setLoading(false); });
+  };
+  useEffect(run, []);
+
+  return (
+    <QueryCard letter="(e)" title="Per-agent performance"
+      description="For each agent: average selling price of properties sold in a given year, and the average time a property stayed on the market across all their closed deals (end date minus listing date)."
+      loading={loading} error={error} results={results}
+      sqlPreview={`SELECT a.agent_id, a.name,\n  AVG(CASE WHEN YEAR(t.end_date)=? AND t.sale_price>0\n           THEN t.sale_price END) AS avg_sale_price,\n  AVG(DATEDIFF(t.end_date, p.listing_date)) AS avg_days_on_market\nFROM Agent a LEFT JOIN Transactions t ON t.agent_id = a.agent_id\nLEFT JOIN Property p ON p.property_id = t.property_id\nGROUP BY a.agent_id;`}
+      columns={[
+        {key:'agentName', label:'Agent'},
+        {key:'avgSalePriceInYear', label:`Avg sale price (${year})`, mono:true, render: r => r.avgSalePriceInYear ? formatINR(Math.round(r.avgSalePriceInYear)) : '—'},
+        {key:'avgDaysOnMarket', label:'Avg days on market', render: r => r.avgDaysOnMarket ? Math.round(r.avgDaysOnMarket) + ' days' : '—'},
+      ]}>
+      <div className="query-controls">
+        <div className="field"><label>Year</label><input type="number" value={year} onChange={e=>setYear(e.target.value)} /></div>
+        <button className="btn btn-sm" onClick={run}>Run query</button>
+      </div>
+    </QueryCard>
+  );
+}
+
+function QueryF() {
+  const [results, setResults] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+
+  const run = () => {
+    setLoading(true); setError(null);
+    apiGet(`/properties/queries/extremes`)
+      .then(r => { setResults(r); setLoading(false); })
+      .catch(e => { setError(e.message); setLoading(false); });
+  };
+  useEffect(run, []);
+
+  return (
+    <QueryCard letter="(f)" title="Most expensive house & highest rent"
+      description="The single most expensive house for sale, and the single house with the highest monthly rent, in the database."
+      loading={loading} error={error} results={results}
+      sqlPreview={`(SELECT * FROM Property WHERE listing_type='sale' ORDER BY price DESC LIMIT 1)\nUNION ALL\n(SELECT * FROM Property WHERE listing_type='rent' ORDER BY price DESC LIMIT 1);`}
+      columns={[
+        {key:'address', label:'Address'},
+        {key:'locality', label:'Locality'},
+        {key:'listingType', label:'Type'},
+        {key:'price', label:'Price', mono:true, render: r => formatINR(r.price) + (r.listingType==='rent' ? '/mo' : '')},
+      ]}>
+      <div className="query-controls">
+        <button className="btn btn-sm" onClick={run}>Run query</button>
+      </div>
+    </QueryCard>
+  );
+}
+
+function SqlConsole() {
+  const [sql, setSql] = useState("SELECT property_id, address, locality, price, status\nFROM Property\nWHERE status = 'Available'\nORDER BY price DESC\nLIMIT 10;");
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState(null);
+  const [loading, setLoading] = useState(false);
+
+  const run = () => {
+    setLoading(true); setError(null); setResult(null);
+    apiPost('/admin/query', { sql })
+      .then(r => { setResult(r); setLoading(false); })
+      .catch(e => { setError(e.message); setLoading(false); });
+  };
+
+  return (
+    <div className="card">
+      <div className="card-title">SQL console — administrator access</div>
+      <p className="query-desc">Run any SELECT statement directly against the live database. This is the web equivalent of the command-line MySQL access described in the project spec for the database administrator role.</p>
+      <textarea className="console mono field" value={sql} onChange={e=>setSql(e.target.value)} />
+      <button className="btn" onClick={run} disabled={loading} style={{marginBottom:16}}>{loading ? "Running…" : "Run query"}</button>
+      {error && <div className="error-box">{error}</div>}
+      {result && (
+        result.rows.length === 0
+          ? <div className="empty-state">Query ran successfully — 0 rows.</div>
+          : <div style={{overflowX:'auto'}}>
+              <table>
+                <thead><tr>{Object.keys(result.rows[0]).map(k => <th key={k}>{k}</th>)}</tr></thead>
+                <tbody>
+                  {result.rows.map((row, i) => (
+                    <tr key={i}>{Object.keys(result.rows[0]).map(k => <td key={k} className="mono">{String(row[k] ?? '—')}</td>)}</tr>
+                  ))}
+                </tbody>
+              </table>
+              <div style={{fontSize:12, color:'var(--ink-soft)', marginTop:10}}>{result.rowCount} row(s) returned.</div>
+            </div>
+      )}
+    </div>
+  );
+}
+
+function AdminView() {
+  const [subTab, setSubTab] = useState("queries");
+  return (
+    <div>
+      <div className="eyebrow">Administrator</div>
+      <h1 className="page-title">Database console</h1>
+      <p className="page-sub">The six queries required by the project spec, each running live against MySQL via plain JDBC — plus a free-form SQL console for anything else.</p>
+
+      <div className="tab-strip" style={{marginTop:28}}>
+        <button className={`sub-tab ${subTab==='queries'?'active':''}`} onClick={()=>setSubTab('queries')}>Required queries</button>
+        <button className={`sub-tab ${subTab==='console'?'active':''}`} onClick={()=>setSubTab('console')}>SQL console</button>
+      </div>
+
+      {subTab === 'queries' ? (
+        <div>
+          <QueryA /><QueryB /><QueryC /><QueryD /><QueryE /><QueryF />
+        </div>
+      ) : <SqlConsole />}
+    </div>
+  );
+}
+
+// =================================================================
+// OFFICE DASHBOARD — sales/rental reports per agent
+// =================================================================
+function OfficeView() {
+  const [agents, setAgents] = useState([]);
+  const [selectedAgent, setSelectedAgent] = useState("");
+  const [reportType, setReportType] = useState("sales");
+  const [rows, setRows] = useState(null);
+  const [error, setError] = useState(null);
+
+  useEffect(() => { apiGet('/agents').then(setAgents).catch(() => {}); }, []);
+
+  useEffect(() => {
+    if (!selectedAgent) { setRows(null); return; }
+    setRows(null); setError(null);
+    apiGet(`/transactions/reports/${reportType}/${selectedAgent}`)
+      .then(setRows)
+      .catch(e => setError(e.message));
+  }, [selectedAgent, reportType]);
+
+  const totalAmount = rows ? rows.reduce((sum, r) => sum + (reportType === 'sales' ? (r.salePrice||0) : (r.monthlyRent||0)), 0) : 0;
+
+  return (
+    <div>
+      <div className="eyebrow">Office</div>
+      <h1 className="page-title">Agent reports</h1>
+      <p className="page-sub">For each agent: sale dates, property details and selling price — or which properties they've rented out, for what amount, where, and when.</p>
+
+      <div className="card" style={{margin:'24px 0'}}>
+        <div className="query-controls">
+          <div className="field">
+            <label>Agent</label>
+            <select value={selectedAgent} onChange={e=>setSelectedAgent(e.target.value)}>
+              <option value="">Select an agent…</option>
+              {agents.map(a => <option key={a.agentId} value={a.agentId}>{a.name} (#{a.agentId})</option>)}
+            </select>
+          </div>
+          <div className="field">
+            <label>Report</label>
+            <select value={reportType} onChange={e=>setReportType(e.target.value)}>
+              <option value="sales">Sales report</option>
+              <option value="rentals">Rentals report</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      {error && <div className="error-box">{error}</div>}
+
+      {!selectedAgent && <div className="empty-state">Choose an agent to see their report.</div>}
+
+      {rows && (
+        <div className="card">
+          <div className="grid grid-3" style={{marginBottom:18, borderBottom:'1px solid var(--line)', paddingBottom:6}}>
+            <div className="stat"><div className="stat-value">{rows.length}</div><div className="stat-label">{reportType === 'sales' ? 'Properties sold' : 'Properties rented'}</div></div>
+            <div className="stat"><div className="stat-value price">{formatINR(totalAmount)}</div><div className="stat-label">{reportType === 'sales' ? 'Total sales value' : 'Total monthly rent'}</div></div>
+          </div>
+          {rows.length === 0 ? <div className="empty-state">No {reportType} on record for this agent.</div> : (
+            <table>
+              <thead>
+                <tr>
+                  <th>Txn</th><th>Date</th><th>Property</th><th>Locality</th>
+                  <th>{reportType === 'sales' ? 'Sale price' : 'Monthly rent'}</th><th>Client</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map(r => (
+                  <tr key={r.transactionId}>
+                    <td className="mono">{r.transactionId}</td>
+                    <td>{formatDate(r.dealDate)}</td>
+                    <td>#{r.propertyId} {r.address}</td>
+                    <td>{r.locality}</td>
+                    <td className="price">{formatINR(reportType === 'sales' ? r.salePrice : r.monthlyRent)}{reportType==='rentals' ? '/mo':''}</td>
+                    <td>{r.clientName}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// =================================================================
+// AGENT PORTAL — log in, list/manage own properties, record a deal
+// =================================================================
+function AgentLogin({ onLogin }) {
+  const [agentId, setAgentId] = useState("");
+  const [error, setError] = useState(null);
+  const [loading, setLoading] = useState(false);
+
+  const submit = (e) => {
+    e.preventDefault();
+    setLoading(true); setError(null);
+    apiGet(`/agents/${agentId}/login`)
+      .then(agent => { onLogin(agent); setLoading(false); })
+      .catch(() => { setError("No agent found with that ID."); setLoading(false); });
+  };
+
+  return (
+    <div className="card" style={{maxWidth:380, margin:'40px auto'}}>
+      <div className="card-title">Agent sign-in</div>
+      <p className="query-desc">Enter your agent ID to manage your listings and record deals.</p>
+      <form onSubmit={submit}>
+        <div className="field">
+          <label>Agent ID</label>
+          <input value={agentId} onChange={e=>setAgentId(e.target.value)} placeholder="e.g. 10001" required />
+        </div>
+        {error && <div className="error-box">{error}</div>}
+        <button className="btn" disabled={loading} style={{width:'100%', justifyContent:'center'}}>{loading ? "Checking…" : "Sign in"}</button>
+      </form>
+      <p style={{fontSize:11.5, color:'var(--ink-soft)', marginTop:14}}>Try IDs like 10001, 10047, or 10171 from the sample dataset.</p>
+    </div>
+  );
+}
+
+function RecordDealForm({ agent, properties, onDone }) {
+  const availableProperties = properties.filter(p => p.status === 'Available');
+  const [propertyId, setPropertyId] = useState("");
+  const [dealType, setDealType] = useState("sale");
+  const [clientName, setClientName] = useState("");
+  const [contact, setContact] = useState("");
+  const [amount, setAmount] = useState("");
+  const [endDate, setEndDate] = useState(new Date().toISOString().slice(0,10));
+  const [submitting, setSubmitting] = useState(false);
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState(null);
+
+  const submit = (e) => {
+    e.preventDefault();
+    setSubmitting(true); setError(null); setResult(null);
+    apiPost('/transactions/record-deal', {
+      propertyId: Number(propertyId),
+      agentId: agent.agentId,
+      clientName, contact, dealType,
+      salePrice: dealType === 'sale' ? Number(amount) : null,
+      monthlyRent: dealType === 'rent' ? Number(amount) : null,
+      endDate,
+    }).then(r => {
+      setResult(r); setSubmitting(false);
+      setPropertyId(""); setClientName(""); setContact(""); setAmount("");
+      onDone();
+    }).catch(e => { setError(e.message); setSubmitting(false); });
+  };
+
+  return (
+    <div className="card">
+      <div className="card-title">Record a sale or rental</div>
+      <form onSubmit={submit}>
+        <div className="grid grid-2">
+          <div className="field">
+            <label>Property</label>
+            <select value={propertyId} onChange={e=>setPropertyId(e.target.value)} required>
+              <option value="">Select an available property…</option>
+              {availableProperties.map(p => <option key={p.propertyId} value={p.propertyId}>#{p.propertyId} — {p.address}, {p.locality}</option>)}
+            </select>
+          </div>
+          <div className="field">
+            <label>Deal type</label>
+            <select value={dealType} onChange={e=>setDealType(e.target.value)}>
+              <option value="sale">Sale</option>
+              <option value="rent">Rent</option>
+            </select>
+          </div>
+          <div className="field">
+            <label>Client name</label>
+            <input value={clientName} onChange={e=>setClientName(e.target.value)} required />
+          </div>
+          <div className="field">
+            <label>Client contact</label>
+            <input value={contact} onChange={e=>setContact(e.target.value)} required />
+          </div>
+          <div className="field">
+            <label>{dealType === 'sale' ? 'Sale price (₹)' : 'Monthly rent (₹)'}</label>
+            <input type="number" value={amount} onChange={e=>setAmount(e.target.value)} required />
+          </div>
+          <div className="field">
+            <label>Deal date</label>
+            <input type="date" value={endDate} onChange={e=>setEndDate(e.target.value)} required />
+          </div>
+        </div>
+        {error && <div className="error-box">{error}</div>}
+        {result && <div className="success-box">Recorded as transaction {result.transactionId}. Property status updated.</div>}
+        <button className="btn" disabled={submitting || availableProperties.length === 0}>
+          {submitting ? "Recording…" : "Record deal"}
+        </button>
+        {availableProperties.length === 0 && <span style={{marginLeft:12, fontSize:12, color:'var(--ink-soft)'}}>No available properties assigned to you right now.</span>}
+      </form>
+    </div>
+  );
+}
+
+function AgentPortal() {
+  const [agent, setAgent] = useState(null);
+  const [properties, setProperties] = useState([]);
+  const [subTab, setSubTab] = useState("listings");
+
+  const loadProperties = useCallback(() => {
+    if (!agent) return;
+    apiGet(`/properties/agent/${agent.agentId}`).then(setProperties).catch(() => {});
+  }, [agent]);
+
+  useEffect(loadProperties, [loadProperties]);
+
+  if (!agent) return (
+    <div>
+      <div className="eyebrow">Agent</div>
+      <h1 className="page-title">Agent portal</h1>
+      <p className="page-sub">Sign in to view your listings and record sales or rentals as they close.</p>
+      <AgentLogin onLogin={setAgent} />
+    </div>
+  );
+
+  return (
+    <div>
+      <div className="eyebrow">Agent</div>
+      <div style={{display:'flex', justifyContent:'space-between', alignItems:'baseline', flexWrap:'wrap', gap:10}}>
+        <h1 className="page-title">Welcome back, {agent.name}</h1>
+        <button className="btn-outline btn btn-sm" onClick={() => setAgent(null)}>Sign out</button>
+      </div>
+      <p className="page-sub">Agent ID #{agent.agentId} · {properties.length} properties assigned to you</p>
+
+      <div className="tab-strip" style={{marginTop:28}}>
+        <button className={`sub-tab ${subTab==='listings'?'active':''}`} onClick={()=>setSubTab('listings')}>My listings</button>
+        <button className={`sub-tab ${subTab==='record'?'active':''}`} onClick={()=>setSubTab('record')}>Record a deal</button>
+      </div>
+
+      {subTab === 'listings' ? (
+        <div className="card"><PropertyTable properties={properties} emptyLabel="You have no properties assigned yet." /></div>
+      ) : (
+        <RecordDealForm agent={agent} properties={properties} onDone={loadProperties} />
+      )}
+    </div>
+  );
+}
+
+// =================================================================
+// APP SHELL
+// =================================================================
+function App() {
+  const [tab, setTab] = useState("listings");
+
+  const tabs = [
+    { id: "listings", label: "Listings" },
+    { id: "admin", label: "Admin" },
+    { id: "office", label: "Office" },
+    { id: "agent", label: "Agent Portal" },
+  ];
+
+  return (
+    <React.Fragment>
+      <div className="topbar">
+        <div className="topbar-inner">
+          <div className="brand">
+            <div className="brand-mark">B</div>
+            <div>
+              <div className="brand-name">Bhumi</div>
+              <div className="brand-sub">Real Estate Office · Hyderabad</div>
+            </div>
+          </div>
+          <div className="nav-tabs">
+            {tabs.map(t => (
+              <button key={t.id} className={`nav-tab ${tab===t.id?'active':''}`} onClick={()=>setTab(t.id)}>{t.label}</button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <main>
+        {tab === "listings" && <ListingsView />}
+        {tab === "admin" && <AdminView />}
+        {tab === "office" && <OfficeView />}
+        {tab === "agent" && <AgentPortal />}
+      </main>
+
+      <footer>
+        CS241 Project — Real Estate Office DBMS · Spring Boot + JDBC + MySQL · React frontend
+      </footer>
+    </React.Fragment>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
